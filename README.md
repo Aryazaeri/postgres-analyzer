@@ -17,6 +17,11 @@ curl http://localhost:8000/health
 curl http://localhost:8000/analyzers
 curl -X POST http://localhost:8000/analyzers/index_health/run | python3 -m json.tool
 curl -X POST http://localhost:8000/scan | python3 -m json.tool
+
+# Query optimizer (works without an API key; AI rewrite needs ANTHROPIC_API_KEY)
+curl -X POST http://localhost:8000/optimize \
+  -H 'Content-Type: application/json' \
+  -d '{"query": "SELECT * FROM order_items WHERE order_id = 4200"}' | python3 -m json.tool
 ```
 
 Interactive API docs: http://localhost:8000/docs
@@ -49,7 +54,7 @@ Read-only safety: every pooled connection sets
 
 - [x] Stage 1: core, registry, index health analyzer, Docker demo, tests
 - [x] Stage 2: overview dashboard + slow query analyzer (pg_stat_statements)
-- [ ] Stage 3: query optimizer with EXPLAIN verification loop + AI
+- [x] Stage 3: query optimizer with EXPLAIN verification loop + AI
 - [ ] Stage 4: schema explorer (react-flow ER diagram)
 - [ ] Stage 5: bloat & vacuum health
 - [ ] Stage 6: AI summary report + PDF export

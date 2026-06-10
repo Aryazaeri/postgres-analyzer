@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.core import db, registry
+from app.core import db, optimizer, registry
 from app.core.models import AnalyzerInfo, AnalyzerResult
 
 
@@ -59,6 +59,14 @@ async def run_analyzer(analyzer_id: str):
     caps = await db.detect_capabilities()
     async with db.connection() as conn:
         return await analyzer.run(conn, caps)
+
+
+@app.post("/optimize", response_model=optimizer.OptimizeResult)
+async def optimize_query(req: optimizer.OptimizeRequest):
+    """EXPLAIN a query, flag expensive nodes, optionally get an AI rewrite
+    that is then re-EXPLAINed for verified before/after numbers."""
+    async with db.connection() as conn:
+        return await optimizer.optimize(conn, req)
 
 
 @app.post("/scan", response_model=list[AnalyzerResult])
